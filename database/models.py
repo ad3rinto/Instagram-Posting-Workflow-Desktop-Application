@@ -1,8 +1,14 @@
 # database/models.py
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean, Text
-from sqlalchemy.ext.declarative import declarative_base
+import os
 from datetime import datetime
 
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///instagram_workflow.db")
+
+engine = create_engine(DATABASE_URL)
+Session = sessionmaker(bind=engine)
 Base = declarative_base()
 
 class Photo(Base):
@@ -18,3 +24,8 @@ class Photo(Base):
     posted_time = Column(DateTime)
     instagram_post_id = Column(String(100))
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+def init_db():
+    """Create all tables if they don't already exist."""
+    Base.metadata.create_all(engine)
